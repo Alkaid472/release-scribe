@@ -58,3 +58,19 @@ def test_markdown_reply_is_recovered():
     assert d.highlights[0].title == "Resume agent runs" and d.highlights[0].summary.startswith("`Agent.run`")
     assert d.upgrade_notes[0].shas == ["cc3afcc8"]
     assert parse_markdown_draft("Stopped: turn time limit reached") is None
+
+
+def test_parse_json_wrapped_in_prose():
+    from scribe.agent import parse_json_draft
+    raw = ('openminion: I will reformat.{"headline":"H","highlights":[{"text":"Resume runs: resume=True added.",'
+           '"shas":["518f73e8"]}],"upgrade_notes":[]}')
+    d = parse_json_draft(raw)
+    assert d and d.highlights[0].title == "Resume runs" and d.highlights[0].shas == ["518f73e8"]
+
+
+def test_parse_markdown_bare_shas():
+    from scribe.agent import parse_markdown_draft
+    md = "# R\n\n## Highlights\n\n- **Continue sessions:** Added --last. **(f71eb0e3, 0fe4038b)**\n"
+    d = parse_markdown_draft(md)
+    assert d and d.highlights[0].shas == ["f71eb0e3", "0fe4038b"]
+    assert d.highlights[0].summary == "Added --last."

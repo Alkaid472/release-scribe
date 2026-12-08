@@ -1,0 +1,17 @@
+[pacer 00:54:34] POST /chat/completions model=openai -> 200 in 5.9s (attempt 1)
+[pacer 00:54:34] pacing: waiting 40s before upstream call
+[pacer 00:55:20] POST /chat/completions model=openai -> 200 in 5.7s (attempt 1)
+[pacer 00:55:20] pacing: waiting 40s before upstream call
+[pacer 00:56:01] POST /chat/completions model=openai -> 200 in 0.4s (attempt 1)
+[pacer 00:56:01] pacing: waiting 45s before upstream call
+[pacer 00:56:53] POST /chat/completions model=openai -> 200 in 6.5s (attempt 1)
+[pacer 00:56:53] pacing: waiting 39s before upstream call
+[pacer 00:57:40] POST /chat/completions model=openai -> 200 in 7.3s (attempt 1)
+[pacer 00:57:40] pacing: waiting 39s before upstream call
+[pacer 00:58:26] POST /chat/completions model=openai -> 200 in 7.7s (attempt 1)
+[pacer 00:58:26] pacing: waiting 38s before upstream call
+[pacer 00:59:10] POST /chat/completions model=openai -> 200 in 6.1s (attempt 1)
+[pacer 00:59:11] pacing: waiting 39s before upstream call
+[pacer 00:59:57] POST /chat/completions model=openai -> 200 in 6.3s (attempt 1)
+[pacer 00:59:57] pacing: waiting 39s before upstream call
+[pacer 01:00:44] POST /chat/completions model=openai -> 200 in 8.1s (attempt 1)

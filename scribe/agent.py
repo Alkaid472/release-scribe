@@ -1,7 +1,7 @@
 """The OpenMinion part: one tool-using, typed-output Agent session per release."""
 from __future__ import annotations
 
-import re
+import json, re
 import time
 from dataclasses import dataclass
 
@@ -44,6 +44,43 @@ def _strip_label(text: str) -> str:
 
 
 _SHA = re.compile(r"`([0-9a-f]{7,40})`")
+_BARE_SHA = re.compile(r"(?<![0-9A-Za-z])([0-9a-f]{8})(?![0-9A-Za-z])")
+
+
+def _line_shas(line: str) -> list[str]:
+    # Backticked ids first; small models also write bare ids like **(518f73e8, f71eb0e3)**.
+    return _SHA.findall(line) or _BARE_SHA.findall(line)
+
+
+def parse_json_draft(text: str) -> ReleaseDraft | None:
+    """Recover a ReleaseDraft from a reply that wraps a JSON object in prose, or uses
+    {"text": ...} highlights instead of {"title", "summary"}."""
+    text = _strip_label(text)
+    start = text.find("{")
+    while start != -1:
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(text[start:])
+        except ValueError:
+            start = text.find("{", start + 1)
+            continue
+        if isinstance(obj, dict) and "highlights" in obj:
+            hl = []
+            for h in obj.get("highlights") or []:
+                if not isinstance(h, dict):
+                    continue
+                body = h.get("summary") or h.get("text") or ""
+                title = h.get("title")
+                if not title:
+                    title, _, rest = body.partition(": ")
+                    body = rest or body
+                hl.append({"title": title.strip(), "summary": body.strip(), "shas": h.get("shas") or []})
+            notes = [{"note": n.get("note") or n.get("text") or "", "shas": n.get("shas") or []}
+                     for n in obj.get("upgrade_notes") or [] if isinstance(n, dict)]
+            if hl:
+                return ReleaseDraft.model_validate({"headline": obj.get("headline") or "Release notes",
+                                                    "highlights": hl, "upgrade_notes": notes})
+        start = text.find("{", start + 1)
+    return None
 _BULLET = re.compile(r"^\s*[-*]\s+\*\*(?P<title>[^*]+?)[:.]?\*\*\s*[:\u2014-]*\s*(?P<rest>.+)$")
 
 
@@ -62,12 +99,12 @@ def parse_markdown_draft(text: str) -> ReleaseDraft | None:
             if not headline and low.startswith("# "):
                 headline = line.strip("# ").strip()
             continue
-        shas = _SHA.findall(line)
+        shas = _line_shas(line)
         m = _BULLET.match(line)
         if section == "upgrade" and line.strip().startswith(("-", "*")) and shas:
-            notes.append({"note": _SHA.sub("", line.strip("-* ")).strip(" ()"), "shas": shas})
+            notes.append({"note": _BARE_SHA.sub("", _SHA.sub("", line.strip("-* "))).strip(" ()*,"), "shas": shas})
         elif m and shas:
-            summary = re.split(r"\s*\*\*Commits?:\*\*|\s*\(`", m.group("rest"))[0].strip(" ;")
+            summary = re.split(r"\s*\*\*Commits?:\*\*|\s*\(`|\s*\*\*\(", m.group("rest"))[0].strip(" ;")
             highlights.append({"title": m.group("title").strip(), "summary": summary, "shas": shas})
     if not highlights:
         return None
@@ -78,7 +115,13 @@ def parse_markdown_draft(text: str) -> ReleaseDraft | None:
 def _repair(raw: str, session_id: str, agent_id: str | None, timeout: float) -> ReleaseDraft:
     with Agent(name="release-scribe", agent_id=agent_id, instructions=INSTRUCTIONS, tools=[],
                output_type=ReleaseDraft, session_id=session_id) as agent:
-        res = agent.run(REPAIR + _strip_label(raw)[:6000], timeout_seconds=timeout)
+        try:
+            res = agent.run(REPAIR + _strip_label(raw)[:6000], timeout_seconds=timeout)
+        except AgentOutputValidationError as exc:
+            parsed = parse_json_draft(exc.raw_text) or parse_markdown_draft(exc.raw_text)
+            if parsed is None:
+                raise
+            return parsed
     return res.output
 
 
@@ -111,7 +154,7 @@ def draft_notes(repo: str, from_ref: str, to_ref: str, session_id: str, *, agent
         except AgentOutputValidationError as exc:
             if "turn time limit reached" in exc.raw_text:
                 raise
-            parsed = parse_markdown_draft(exc.raw_text)
+            parsed = parse_json_draft(exc.raw_text) or parse_markdown_draft(exc.raw_text)
             if parsed is not None:
                 draft, sid, repaired = parsed, session_id, True
             else:

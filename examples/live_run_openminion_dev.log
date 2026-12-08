@@ -1,0 +1,33 @@
+▸ git: 27 non-merge commits in v0.1.25..origin/dev
+▸ agent: OpenMinion session release-scribe-c8e0dd57df83 (tool read_release_commits, typed ReleaseDraft output)
+▸ agent: done in 384s, read_release_commits calls: 2 (reply was not JSON; recovered the draft from it)
+▸ audit: 5 highlights kept, 0 dropped, 0 invented commit ids removed, 0 breaking commits without a note
+
+────────────────────────────────────────────────────────────────────────
+# OpenMinion dev (unreleased since v0.1.25)
+
+Release notes: v0.1.25 → origin/dev
+
+## Highlights
+
+- **Resume agent runs** — The API now supports `resume=True` for `Agent.run` and `Agent.run_stream`, with matching CLI `--resume` support. ([`518f73e8`](https://github.com/openminion/openminion/commit/518f73e8))
+- **Continue the latest session** — Added `sessions continue --last`, with tighter validation. ([`f71eb0e3`](https://github.com/openminion/openminion/commit/f71eb0e3), [`0fe4038b`](https://github.com/openminion/openminion/commit/0fe4038b))
+- **Safer security repairs** — Approval now requires code-bearing repairs with aligned tool scope; nested repair delegation is denied, and concurrent repair metadata is preserved. ([`66789611`](https://github.com/openminion/openminion/commit/66789611), [`b87e9771`](https://github.com/openminion/openminion/commit/b87e9771), [`eb31b804`](https://github.com/openminion/openminion/commit/eb31b804), [`af019d75`](https://github.com/openminion/openminion/commit/af019d75))
+- **More reliable release recovery** — Recovery checkouts and tags are pinned, recovery versions are derived from canonical release metadata, and publication recovery was improved. ([`31745dbf`](https://github.com/openminion/openminion/commit/31745dbf), [`63917573`](https://github.com/openminion/openminion/commit/63917573), [`c6c83cd5`](https://github.com/openminion/openminion/commit/c6c83cd5), [`c4de95bc`](https://github.com/openminion/openminion/commit/c4de95bc), [`75314fc4`](https://github.com/openminion/openminion/commit/75314fc4))
+- **Runtime, memory, and task fixes** — Improved shared-runtime reuse of identical decorated tools, stale supersession errors in the SQLite store, and paused-dispatch reporting when scheduling. ([`f369608a`](https://github.com/openminion/openminion/commit/f369608a), [`6defcee6`](https://github.com/openminion/openminion/commit/6defcee6), [`bbbc68fc`](https://github.com/openminion/openminion/commit/bbbc68fc))
+
+## All changes
+
+### Features (2)
+
+- feat(api): add resume=True to Agent.run/run_stream, CLI --resume parity (Refs #941) ([`518f73e8`](https://github.com/openminion/openminion/commit/518f73e8))
+- feat(cli): add sessions continue --last (Refs #947) ([`f71eb0e3`](https://github.com/openminion/openminion/commit/f71eb0e3))
+
+### Fixes (16)
+
+- fix(mcp): preserve outward tool posture (#987) ([`5a6e1417`](https://github.com/openminion/openminion/commit/5a6e1417))
+- fix(identity): close fourth-pass correctness gaps ([`8620ed32`](htt
+…
+────────────────────────────────────────────────────────────────────────
+▸ approval: --yes given, writing ../runs/RELEASE_NOTES_dev.md
+▸ wrote ../runs/RELEASE_NOTES_dev.md (63 lines)

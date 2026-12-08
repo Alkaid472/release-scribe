@@ -119,12 +119,19 @@ Exit codes: `0` ok, `1` provider error, `2` model output could not be validated 
 
 ## Working example
 
-The demo target is OpenMinion itself: the 27 commits on `dev` after `v0.1.25`. The recorded
-output will be committed as `examples/RELEASE_NOTES_openminion_dev.md` with the demo video.
+The demo target is OpenMinion itself: the 27 commits on `dev` after `v0.1.25`. Output of the
+recorded live run (2026-12-08, 9 real model calls, 384 s, 5 highlights kept, 0 dropped, 0 invented
+ids): [`examples/RELEASE_NOTES_openminion_dev.md`](examples/RELEASE_NOTES_openminion_dev.md).
+The terminal log and the pacer log of that run are in
+[`examples/live_run_openminion_dev.log`](examples/live_run_openminion_dev.log) and
+[`examples/live_run_pacer.log`](examples/live_run_pacer.log). In that run the model first answered in
+Markdown with bare commit ids and the repair turn wrapped the JSON in prose; Release Scribe recovered
+the draft from the reply and then audited it like any other draft.
 
 ## Demo
 
-Demo video and a recorded live run are being added; see the BUIDL page for the latest link.
+Demo video (99 s): [`docs/release-scribe-demo.mp4`](docs/release-scribe-demo.mp4), built from the
+live run's own terminal and pacer logs (the 45 s waits between calls are cut; timestamps are real).
 
 ## Building Blocks Tested
 
