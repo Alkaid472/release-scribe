@@ -100,6 +100,33 @@ release-scribe-pacer --upstream https://text.pollinations.ai/openai --interval 4
 
 With a normal API key you do not need it: point `base_url` straight at your provider.
 
+#### Optional fallback upstream: Kilo AI Gateway (free models)
+
+If the Pollinations free tier is out of quota, the same pacer can front the
+[Kilo AI Gateway](https://kilo.ai), which serves a few `:free` models anonymously
+(no key, roughly 200 requests/hour per IP at the time of writing). Nothing changes in
+Release Scribe; only the pacer's upstream and model name:
+
+```bash
+release-scribe-pacer --upstream https://ai-gateway.kilo.ai/api/v1 \
+  --model nvidia/nemotron-3-ultra-550b-a55b:free --interval 20 &
+```
+
+Notes from a recorded run (2026-12-08, `examples/live_run_kilo.log`):
+
+* `nvidia/nemotron-3-ultra-550b-a55b:free` does tool calls; 10 calls, 403 s, 6 highlights kept,
+  0 dropped, 0 invented commit ids. Output:
+  [`examples/RELEASE_NOTES_openminion_dev_kilo.md`](examples/RELEASE_NOTES_openminion_dev_kilo.md).
+  The model answered in Markdown, so the draft was recovered from the reply and audited; the highlight
+  titles and commit ids survived, the one-line descriptions came back empty.
+* Single calls take up to ~70 s, so raise the provider's `timeout_seconds` in `agents.json`
+  (60 → 240); with 60 s OpenMinion drops the connection before the answer arrives.
+* `nvidia/nemotron-3.5-lightning:free` is fast (1–18 s per call) but in our run its highlights carried no
+  valid commit ids, so the audit dropped all of them. The audit is what makes a weak free model safe to try.
+* These are reasoning models: do not cap `max_tokens` low, or the visible answer is empty.
+* Free routes may log prompts. Release Scribe only sends commit subjects of the repo you point it at;
+  do not use a free route for private repositories.
+
 ## Run
 
 ```bash

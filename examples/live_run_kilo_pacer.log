@@ -1,0 +1,15 @@
+[pacer 01:16:33] listening on http://127.0.0.1:8788 -> https://ai-gateway.kilo.ai/api/v1 (interval 20.0s, model nvidia/nemotron-3-ultra-550b-a55b:free)
+[pacer 01:17:37] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 55.7s (attempt 1)
+[pacer 01:17:41] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 3.5s (attempt 1)
+[pacer 01:17:41] pacing: waiting 16s before upstream call
+[pacer 01:18:05] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 7.8s (attempt 1)
+[pacer 01:18:05] pacing: waiting 12s before upstream call
+[pacer 01:18:19] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 2.0s (attempt 1)
+[pacer 01:18:19] pacing: waiting 18s before upstream call
+[pacer 01:19:10] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 33.1s (attempt 1)
+[pacer 01:19:17] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 6.6s (attempt 1)
+[pacer 01:19:17] pacing: waiting 13s before upstream call
+[pacer 01:20:10] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 38.9s (attempt 1)
+[pacer 01:21:07] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 55.6s (attempt 1)
+[pacer 01:22:20] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 72.2s (attempt 1)
+[pacer 01:23:21] POST /chat/completions model=nvidia/nemotron-3-ultra-550b-a55b:free -> 200 in 61.0s (attempt 1)
